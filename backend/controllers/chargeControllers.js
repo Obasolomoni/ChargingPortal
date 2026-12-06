@@ -1,9 +1,11 @@
 import * as raidmaker from "raidmaker";
+import {randomUUID} from "crypto"
 
 const generator = raidmaker.default.default;
 import charge from "../models/chargeModels.js";
 import {nowLagos} from "../utils/dateandtime.js"
 
+const  deviceID = randomUUID();
 // 🔥 PIN generator (NO LIBRARY)
 // const generatePin = () => {
 //   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -50,6 +52,7 @@ export const createCharge = async (req, res) => {
       ...req.body,
       registrar: req.user?.userName || "Guest",
       sessionPins: assignedPin,
+      deviceId: deviceID, 
       dateCharged: req.body.session === "Charging" ? date : "",
       timeCharged: req.body.session === "Charging" ? time : "",
     });

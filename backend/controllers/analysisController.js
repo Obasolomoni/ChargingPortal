@@ -1,5 +1,6 @@
 import charge from "../models/chargeModels.js";
 
+//Fetch all the Charging, Pending, Collected and Total sessions
 export const getDashboardStats = async (req, res) => {
   try {
     const stats = await charge.aggregate([
@@ -58,50 +59,41 @@ export const getDashboardStats = async (req, res) => {
   }
 };
 
+//Display sessions by using search query and request
+
 export const getchargingStats = async (req, res) => {
   try {
     const search = req.query.search?.trim() || "";
 
-    const matchStage = {
-      session: {
-        $in: ["Charging", "Pending", "Collected"],
-      },
-    };
+    // Search only by session status
+    const matchStage = {};
 
-    // Only add search conditions when a search value exists
     if (search) {
-      matchStage.$or = [
-        { mobileName: { $regex: search, $options: "i" } },
-        { personName: { $regex: search, $options: "i" } },
-        { userNumber: { $regex: search, $options: "i" } },
-        { sessionPins: { $regex: search, $options: "i" } },
-
-        // Add these if they exist in your schema
-        { sessionId: { $regex: search, $options: "i" } },
-        { deviceId: { $regex: search, $options: "i" } },
-      ];
+      matchStage.session = {
+        $regex: `^${search}$`,
+        $options: "i",
+      };
     }
 
     const sessions = await charge.aggregate([
-      // Filter charging sessions
+      // Filter sessions by status
       {
         $match: matchStage,
       },
 
-      // Return only what the admin needs
+      // Return the session information needed by the admin
       {
         $project: {
           _id: 1,
           mobileName: 1,
+          personName: 1,
           session: 1,
-          sessionId: 1,
-          deviceId: 1,
-          Registrar: 1,
+          registrar: 1,
           createdAt: 1,
         },
       },
 
-      // Newest first
+      // Show newest sessions first
       {
         $sort: {
           createdAt: -1,

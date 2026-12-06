@@ -6,6 +6,7 @@ const chargeSchema = new mongoose.Schema({
   userNumber: { type: String, required: true },
   slotName: { type: String, required: true },
   session: { type: String, required: true },
+  deviceId: {type: String, required:true, unique:true},
 
   dateCharged: { type: String, default: "" },
   timeCharged: { type: String, default: "" },
