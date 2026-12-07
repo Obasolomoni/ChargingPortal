@@ -61,15 +61,39 @@ export const getDashboardStats = async (req, res) => {
 
 //Display sessions by using search query and request
 
+
 export const getchargingStats = async (req, res) => {
   try {
-   const sessions = await charge.find({
-  session: "Pending",
-});
+    const search = req.query.search?.trim() || "";
 
-console.log("Charging sessions:", sessions.length);
+    const matchStage = {};
 
-res.status(200).json(sessions);
+    if (search) {
+      matchStage.session = search;
+    }
+
+    const sessions = await charge.aggregate([
+      {
+        $match: matchStage,
+      },
+      {
+        $project: {
+          _id: 1,
+          mobileName: 1,
+          personName: 1,
+          session: 1,
+          registrar: 1,
+          dateCharged: 1,
+          timeCharged: 1
+        },
+      },
+      {
+        $sort: {
+          dateCharged: -1,
+        },
+      },
+    ]);
+
     res.status(200).json(sessions);
   } catch (err) {
     console.error("Error getting charging stats:", err);

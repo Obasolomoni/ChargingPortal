@@ -176,6 +176,10 @@ export default function DashboardStats() {
                 {new Date(item.dateCharged).toLocaleString()}
               </p>
 
+                            <p>
+                <strong>Date & Time:</strong>{" "}
+                {new Date(item.timeCharged).toLocaleString()}
+              </p>
             </div>
 
           ))}
