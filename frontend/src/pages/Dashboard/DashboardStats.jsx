@@ -157,18 +157,23 @@ export default function DashboardStats() {
               <h3>{item.mobileName}</h3>
 
               <p>
+                <strong>PersonName:</strong>{" "}
+                {item.personName}
+              </p>
+
+              <p>
                 <strong>Session:</strong>{" "}
                 {item.session}
               </p>
 
               <p>
                 <strong>Registrar:</strong>{" "}
-                {item.Registrar}
+                {item.registrar}
               </p>
 
               <p>
                 <strong>Date & Time:</strong>{" "}
-                {new Date(item.createdAt).toLocaleString()}
+                {new Date(item.dateCharged).toLocaleString()}
               </p>
 
             </div>
