@@ -173,12 +173,12 @@ export default function DashboardStats() {
 
               <p>
                 <strong>Date & Time:</strong>{" "}
-                {new Date(item.dateCharged).toLocaleString()}
+                {item.dateCharged}
               </p>
 
                             <p>
                 <strong>Date & Time:</strong>{" "}
-                {new Date(item.timeCharged).toLocaleString()}
+                {item.timeCharged}
               </p>
             </div>
 
