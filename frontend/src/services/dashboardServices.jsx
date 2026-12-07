@@ -18,14 +18,21 @@ const searchApi =
   "https://chargingportal.onrender.com/api/dashboard/chargeStats";
 
 export async function getChargingStats(search = "") {
+  const token = localStorage.getItem("token");
+
   const url = search
     ? `${searchApi}?search=${encodeURIComponent(search)}`
     : searchApi;
 
-  const res = await fetch(url);
+  const res = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
   if (!res.ok) {
-    toast.error("Data not Found");
+    const error = await res.json();
+    throw new Error(error.message || "Failed to fetch charging records");
   }
 
   return res.json();
