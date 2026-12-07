@@ -38,8 +38,14 @@ export default function Login() {
         // 🔥 FIXED
         localStorage.setItem("token", data.token);
         localStorage.setItem("userName", data.userName);
+        localStorage.setItem("role", data.role);
 
-        setTimeout(() => navigate("/charging"), 1000);
+        if (data.role === "admin") {
+          setTimeout(() => navigate("/adminDashboard"), 1500);
+        }
+        else {
+          setTimeout(() => navigate("/charging"), 1500);
+        }
       } else {
         toast.warn(`⚠️ ${data.message}`);
       }
@@ -53,57 +59,58 @@ export default function Login() {
   const handleRegister = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userName");
+    localStorage.removeItem("role");
     navigate("/");
   };
 
   return (
     <>
-    <Loader />
-  <div className="authLayout">
+      <Loader />
+      <div className="authLayout">
 
-  {/* LEFT SIDE */}
-  <div className="left">
-    <div className="centered">
-      <img src="" alt="winnerslogo" />
-      <h3>Welcome Back!</h3>
-      <p>Don't have an account yet?</p>
-      <button onClick={handleRegister} className="btn secondary">
-        Register
-      </button>
-    </div>
-  </div>
+        {/* LEFT SIDE */}
+        <div className="left">
+          <div className="centered">
+            <img src="" alt="winnerslogo" />
+            <h3>Welcome Back!</h3>
+            <p>Don't have an account yet?</p>
+            <button onClick={handleRegister} className="btn secondary">
+              Register
+            </button>
+          </div>
+        </div>
 
-  {/* RIGHT SIDE */}
-  <div className="right">
-    <ToastContainer />
+        {/* RIGHT SIDE */}
+        <div className="right">
+          <ToastContainer />
 
-    <form onSubmit={handleSubmit} className="formContainer">
-      <h4>Login</h4>
-      <p>click here to continue</p>
-      <input
-        className="input"
-        name="userName"
-        placeholder="Username"
-        value={form.userName}
-        onChange={handleChange}
-      />
+          <form onSubmit={handleSubmit} className="formContainer">
+            <h4>Login</h4>
+            <p>click here to continue</p>
+            <input
+              className="input"
+              name="userName"
+              placeholder="Username"
+              value={form.userName}
+              onChange={handleChange}
+            />
 
-      <input
-        className="input"
-        name="userPassword"
-        type="password"
-        placeholder="Password"
-        value={form.userPassword}
-        onChange={handleChange}
-      />
+            <input
+              className="input"
+              name="userPassword"
+              type="password"
+              placeholder="Password"
+              value={form.userPassword}
+              onChange={handleChange}
+            />
 
-      <button type="submit" className="btn primary">
-        Login
-      </button>
-    </form>
-  </div>
+            <button type="submit" className="btn primary">
+              Login
+            </button>
+          </form>
+        </div>
 
-</div>
-</>
+      </div>
+    </>
   );
 }

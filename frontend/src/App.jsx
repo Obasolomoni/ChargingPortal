@@ -18,7 +18,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/create" element={<StartSession />} />
           <Route path="/registeredUser" element={<RegisteredUser />} />
-          <Route path="/adminDashboard" element={<Dashboard />} />
+          <Route path="/adminDashboard" requiredRole="admin" element={<ProtectedRoute> <Dashboard /> </ProtectedRoute>}/>
 
 
           {/* Protected Route */}

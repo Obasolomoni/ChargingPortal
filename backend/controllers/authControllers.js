@@ -77,7 +77,8 @@ export const loginUser = async (req, res) => {
     res.json({
       message: "Login successful",
       token,
-      userName: user.userName
+      userName: user.userName,
+      role: user.role,
     });
 
   } catch (err) {

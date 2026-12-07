@@ -3,7 +3,9 @@ import mongoose from "mongoose";
 const usersSchema = new mongoose.Schema({
     userName: {type: String, required: true},
     userEmail: {type: String, required: true, unique: true},
-    userPassword: {type: String, required: true}
+    userPassword: {type: String, required: true},
+    role: {type: String, enum: ["user", "admin"], default: "user",
+}
 });
 
 const Users = mongoose.model("users", usersSchema)
