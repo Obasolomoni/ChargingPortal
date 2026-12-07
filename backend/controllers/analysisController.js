@@ -64,10 +64,10 @@ export const getDashboardStats = async (req, res) => {
 export const getchargingStats = async (req, res) => {
   try {
    const sessions = await charge.find({
-  session: "Collected",
+  session: "Charging",
 });
 
-console.log("Collected sessions:", sessions.length);
+console.log("Charging sessions:", sessions.length);
 
 res.status(200).json(sessions);
     res.status(200).json(sessions);
