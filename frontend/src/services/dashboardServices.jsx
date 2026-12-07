@@ -5,13 +5,28 @@ const API =
   "https://chargingportal.onrender.com/api/dashboard/stats";
 
 export async function getDashboardStats() {
-  const res = await fetch(API);
-  if(!res.ok){
-    toast.error("Data not fetched from API")
-  }
+  const token = localStorage.getItem("token");
 
-  return res.json();
-};
+  try {
+    const res = await fetch(API, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) {
+      const error = await res.json();
+      toast.error(error.message || "Data not fetched from API");
+      throw new Error(error.message || "Failed to fetch dashboard stats");
+    }
+
+    return await res.json();
+
+  } catch (err) {
+    console.error("Dashboard stats error:", err);
+    throw err;
+  }
+}
 
 
 const searchApi =
