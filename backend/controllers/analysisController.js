@@ -64,7 +64,7 @@ export const getDashboardStats = async (req, res) => {
 export const getchargingStats = async (req, res) => {
   try {
    const sessions = await charge.find({
-  session: "Charging",
+  session: "Pending",
 });
 
 console.log("Charging sessions:", sessions.length);
