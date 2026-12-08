@@ -74,12 +74,24 @@ export const loginUser = async (req, res) => {
 
     const token = generateToken(user);
 
+    await user.save();
+
+    const updatedUser = await Users.findById(user._id);
+
+    console.log("Password updated:", !!updatedUser.userPassword);
+    console.log(
+      "New password matches stored password:",
+      await bcrypt.compare(newPassword, updatedUser.userPassword)
+    );
+
     res.json({
       message: "Login successful",
       token,
       userName: user.userName,
       role: user.role,
     });
+
+
 
   } catch (err) {
     console.error("LOGIN ERROR:", err);
@@ -146,6 +158,14 @@ export const changePassword = async (req, res) => {
 
     await user.save();
 
+    const updatedUser = await Users.findById(user._id);
+
+    const passwordCheck = await bcrypt.compare(
+      newPassword,
+      updatedUser.userPassword
+    );
+
+    console.log("Password matches after saving:", passwordCheck);
     return res.status(200).json({
       message: "Password changed successfully",
     });
@@ -160,11 +180,11 @@ export const changePassword = async (req, res) => {
 };
 
 export const getUser = async (req, res) => {
-    try {
-      const users = await Users.find()
-      res.json(users);
-    } catch (err) {
-      res.status(500).json({ message: err.message });
-    }
+  try {
+    const users = await Users.find()
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }
 
