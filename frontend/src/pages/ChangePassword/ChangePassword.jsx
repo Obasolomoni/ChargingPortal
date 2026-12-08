@@ -20,7 +20,7 @@ export default function ChangePassword() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData((prev) => ({
+    setChangePassword((prev) => ({
       ...prev,
       [name]: value,
     }));
