@@ -1,6 +1,9 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import Users from "../models/Users.js";
+import crypto from "crypto";
+
+import transporter from "../config/mailer.js";
 
 // 🔐 Generate Token
 const generateToken = (user) => {
@@ -91,89 +94,155 @@ export const loginUser = async (req, res) => {
       role: user.role,
     });
 
-
-
   } catch (err) {
     console.error("LOGIN ERROR:", err);
     res.status(500).json({ message: err.message });
   }
 };
 
-
-export const changePassword = async (req, res) => {
-  const { currentPassword, newPassword, confirmPassword } = req.body;
+export const forgotPassword = async (req, res) => {
+  const { userEmail } = req.body;
 
   try {
-    if (!currentPassword || !newPassword || !confirmPassword) {
+    if (!userEmail) {
       return res.status(400).json({
-        message: "All fields are required",
+        message: "Please provide your registered email address",
       });
     }
 
-    if (newPassword !== confirmPassword) {
-      return res.status(400).json({
-        message: "New passwords do not match",
-      });
-    }
+    // Find user by email
+    const user = await Users.findOne({
+      userEmail: userEmail.trim().toLowerCase(),
+    });
 
-    if (newPassword.length < 8) {
-      return res.status(400).json({
-        message: "Password must be at least 8 characters",
-      });
-    }
-
-    const user = await Users.findById(req.user._id);
-
+    // Generic response prevents account enumeration
     if (!user) {
-      return res.status(404).json({
-        message: "User not found",
+      return res.status(200).json({
+        message: "If an account exists, reset instructions will be sent.",
       });
     }
 
-    const isUserMatch = await bcrypt.compare(
-      currentPassword,
-      user.userPassword
-    );
+    // Generate secure random token
+    const resetToken = crypto.randomBytes(32).toString("hex");
 
-    if (!isUserMatch) {
-      return res.status(401).json({
-        message: "Current password is incorrect",
-      });
-    }
+    // Hash token before storing it
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(resetToken)
+      .digest("hex");
 
-    const isSamePassword = await bcrypt.compare(
-      newPassword,
-      user.userPassword
-    );
-
-    if (isSamePassword) {
-      return res.status(400).json({
-        message: "New password must be different",
-      });
-    }
-
-    const newHashedPassword = await bcrypt.hash(newPassword, 10);
-
-    user.userPassword = newHashedPassword;
+    // Set expiry to 15 minutes
+    user.resetPasswordToken = hashedToken;
+    user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
 
     await user.save();
-    await user.save();
 
-    const updatedUser = await Users.findById(user._id);
+    // We'll send resetToken to the user's email in the next stage.
 
-    console.log("Password verification:", await bcrypt.compare(
-      newPassword,
-      updatedUser.userPassword
-    ));
+    return res.status(200).json({
+      message: "If an account exists, reset instructions will be sent.",
+    });
 
   } catch (error) {
-    console.error("Change Password Error:", error);
+    console.error("Forgot Password Error:", error);
 
     return res.status(500).json({
-      message: "Unable to change password",
+      message: "Unable to process password reset request",
     });
   }
 };
+
+
+export const testEmail = async (req, res) => {
+  try {
+    await transporter.verify();
+
+    return res.status(200).json({
+      message: "Email configuration successful",
+    });
+  } catch (error) {
+    console.error("Email configuration error:", error);
+
+    return res.status(500).json({
+      message: "Email configuration failed",
+    });
+  }
+};
+
+// export const changePassword = async (req, res) => {
+//   const { currentPassword, newPassword, confirmPassword } = req.body;
+
+//   try {
+//     if (!currentPassword || !newPassword || !confirmPassword) {
+//       return res.status(400).json({
+//         message: "All fields are required",
+//       });
+//     }
+
+//     if (newPassword !== confirmPassword) {
+//       return res.status(400).json({
+//         message: "New passwords do not match",
+//       });
+//     }
+
+//     if (newPassword.length < 8) {
+//       return res.status(400).json({
+//         message: "Password must be at least 8 characters",
+//       });
+//     }
+
+//     const user = await Users.findById(req.user._id);
+
+//     if (!user) {
+//       return res.status(404).json({
+//         message: "User not found",
+//       });
+//     }
+
+//     const isUserMatch = await bcrypt.compare(
+//       currentPassword,
+//       user.userPassword
+//     );
+
+//     if (!isUserMatch) {
+//       return res.status(401).json({
+//         message: "Current password is incorrect",
+//       });
+//     }
+
+//     const isSamePassword = await bcrypt.compare(
+//       newPassword,
+//       user.userPassword
+//     );
+
+//     if (isSamePassword) {
+//       return res.status(400).json({
+//         message: "New password must be different",
+//       });
+//     }
+
+//     const newHashedPassword = await bcrypt.hash(newPassword, 10);
+
+//     user.userPassword = newHashedPassword;
+
+//     await user.save();
+//     await user.save();
+
+//     const updatedUser = await Users.findById(user._id);
+
+//     console.log("Password verification:", await bcrypt.compare(
+//       newPassword,
+//       updatedUser.userPassword
+//     ));
+
+//   } catch (error) {
+//     console.error("Change Password Error:", error);
+
+//     return res.status(500).json({
+//       message: "Unable to change password",
+//     });
+//   }
+// };
 
 export const getUser = async (req, res) => {
   try {
