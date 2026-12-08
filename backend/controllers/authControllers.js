@@ -87,6 +87,37 @@ export const loginUser = async (req, res) => {
   }
 };
 
+export const changePassword = async (req, res) => {
+  const {currentPassword, newPassword, confirmPassword} = req.body
+  try{
+    
+    if(newPassword !== confirmPassword){
+      return res.status(400).json({message: "New Password do not match"});
+    }
+
+    if(!currentPassword || !newPassword || !confirmPassword){
+      return res.status(400).json({message: "All fields are required"});
+    }
+
+    const user = await Users.findById(req.user._id)
+
+    const isUserMatch = await bcrypt.compare(currentPassword, user.userPassword);
+    if(!isUserMatch){
+      return res.status(401).json({message: "Current Password is Incorrect"});
+    }
+
+    const newHashedPassword = await bcrypt.hash(newPassword, 10);
+    user.userPassword = newHashedPassword;
+    await user.save();
+
+    return res.status(200).json({message: "Password Changed successfully"});
+
+    
+  }catch(error){
+    return res.status(500).json({ message: err.message });
+  }
+}
+
 export const getUser = async (req, res) => {
     try {
       const users = await Users.find()
@@ -95,3 +126,4 @@ export const getUser = async (req, res) => {
       res.status(500).json({ message: err.message });
     }
 }
+

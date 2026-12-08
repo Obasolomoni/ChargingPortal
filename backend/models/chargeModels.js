@@ -5,6 +5,7 @@ const chargeSchema = new mongoose.Schema({
   mobileName: { type: String, required: true },
   userNumber: { type: String, required: true },
   slotName: { type: String, required: true },
+  description: { type: String, required: true, trim: true },
   session: { type: String, required: true },
   deviceId: {type: String, required:true, unique:true},
 
@@ -16,7 +17,11 @@ const chargeSchema = new mongoose.Schema({
 
   registrar: { type: String, required: true },
 
-  sessionPins: { type: String, required: true, unique: true }
+  sessionPins: { type: String, required: true, unique: true },
+
+  pinUsed: { type: Boolean, default: false},
+  
+  pinUsedAt: { type: Date, default: null},
 });
 
 export default mongoose.model("charge", chargeSchema);
