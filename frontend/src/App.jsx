@@ -1,11 +1,12 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Register from "./pages/Register/Register";
 import Login from "./pages/Login/Login";
+import ChangePassword from "./pages/ChangePassword/ChangePassword";
 import Charging from "./pages/Charging/Charging";
 import StartSession from "./pages/StartSession/StartSession";
 import RegisteredUser from "./pages/RegisteredUsers/RegisteredUsers";
 import Dashboard from "./pages/Dashboard/DashboardStats";
-import ProtectedRoute from "./ProtectedRoute"; // ✅ Ensure this matches your file name
+import ProtectedRoute from "./ProtectedRoute"; // ✅ Ensure this matchess your file name
 import "./index.css";
 
 export default function App() {
@@ -19,7 +20,7 @@ export default function App() {
           <Route path="/create" element={<StartSession />} />
           <Route path="/registeredUser" element={<RegisteredUser />} />
           <Route path="/adminDashboard" requiredRole="admin" element={<ProtectedRoute> <Dashboard /> </ProtectedRoute>}/>
-
+          <Route path="/changePassword" element={<ChangePassword />} />
 
           {/* Protected Route */}
           <Route

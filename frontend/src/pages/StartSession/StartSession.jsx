@@ -46,9 +46,9 @@ function StartSession() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.personName || !formData.mobileName) {
-      return toast.error("Please fill all required fields");
-    }
+if (!formData.personName.trim() || !formData.mobileName.trim() || !formData.description.trim()) {
+  return toast.error("Please fill all required fields");
+}
 
     setLoading(true);
 
@@ -146,6 +146,15 @@ function StartSession() {
               <option value="Charging">Charging</option>
               <option value="Pending">Pending</option>
             </select>
+
+            <textarea
+              name="description"
+              placeholder="Describe the device condition, appearance, or any existing damage..."
+              value={formData.description}
+              onChange={handleChange}
+              rows="4"
+              required
+            />
           </div>
 
           <button type="submit" disabled={loading}>

@@ -1,66 +1,274 @@
-/* MAIN LAYOUT */
+
+* {
+  box-sizing: border-box;
+}
+
 .authLayout {
-  display: flex;       /* 🔥 THIS creates left + right */
-  height: 100vh;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  background: #f5f7f6;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-/* LEFT SIDE (BLUE) */
+/* LEFT SECTION */
+
 .leftSide {
-  flex: 1;
-  background: linear-gradient(135deg, #1e3a8a, #2563eb);
-  color: white;
-
+  width: 42%;
+  min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-
-  padding: 40px;
-  text-align: center;
+  justify-content: center;
+  padding: 60px;
+  background: linear-gradient(145deg, #063f32, #087c5b);
+  color: #ffffff;
 }
 
-/* RIGHT SIDE (WHITE) */
+.welcomeContent {
+  max-width: 420px;
+}
+
+.welcomeTag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #a7e8ce;
+  margin-bottom: 25px;
+}
+
+.welcomeContent h2 {
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.2;
+  margin: 0 0 20px;
+}
+
+.welcomeContent p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #d1e9e1;
+  margin-bottom: 35px;
+}
+
+/* RIGHT SECTION */
+
 .rightSide {
-  flex: 1;
-  background: white;
-
+  width: 58%;
+  min-height: 100vh;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  padding: 50px 30px;
 }
 
-/* FORM CARD */
 .formCard {
   width: 100%;
-  max-width: 350px;
+  max-width: 460px;
+  padding: 42px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 12px 45px rgba(0, 0, 0, 0.06);
+}
 
+.formHeading {
+  margin-bottom: 32px;
+}
+
+.formHeading h2 {
+  color: #153d32;
+  font-size: 28px;
+  margin: 0 0 10px;
+}
+
+.formHeading p {
+  color: #7b8581;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* FORM INPUTS */
+
+.formGroup {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 9px;
+  margin-bottom: 22px;
 }
 
-/* INPUT */
+.formGroup label {
+  color: #34423d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .input {
-  padding: 12px;
+  width: 100%;
+  height: 52px;
+  padding: 0 15px;
+  border: 1px solid #dce4df;
   border-radius: 8px;
-  border: 1px solid #ccc;
+  outline: none;
+  background: #fbfcfb;
+  color: #263b33;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* BUTTON */
+.input::placeholder {
+  color: #a4ada8;
+}
+
+.input:focus {
+  border-color: #07845e;
+  box-shadow: 0 0 0 3px rgba(7, 132, 94, 0.1);
+}
+
+.formGroup small {
+  color: #8a9690;
+  font-size: 12px;
+}
+
+/* BUTTONS */
+
 .btn {
-  padding: 12px;
-  border-radius: 8px;
   border: none;
+  border-radius: 8px;
+  padding: 14px 25px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  transition: all 0.25s ease;
 }
 
-.primary {
-  background: #2563eb;
-  color: white;
+.btn.primary {
+  background: #ffffff;
+  color: #075c43;
 }
 
-.secondary {
-  background: #f59e0b;
-  color: white;
-  width: 50%;
+.btn.primary:hover {
+  background: #e7f5ef;
+  transform: translateY(-2px);
+}
+
+.btn.secondary {
+  width: 100%;
+  margin-top: 10px;
+  background: #087c5b;
+  color: #ffffff;
+}
+
+.btn.secondary:hover {
+  background: #056548;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.mobileLogin {
+  display: none;
+}
+
+.forgotText {
+  margin-top: 22px;
+  text-align: center;
+  color: #7b8581;
+  font-size: 13px;
+}
+
+.forgotText span {
+  color: #087c5b;
+  font-weight: 600;
+  margin-left: 5px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.forgotText span:hover {
+  color: #056548;
+  text-decoration: underline;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+  .leftSide {
+    width: 38%;
+    padding: 35px;
+  }
+
+  .rightSide {
+    width: 62%;
+  }
+
+  .formCard {
+    padding: 32px;
+  }
+}
+
+@media (max-width: 650px) {
+  .authLayout {
+    flex-direction: column;
+  }
+
+  .leftSide {
+    width: 100%;
+    min-height: auto;
+    padding: 35px 25px;
+    text-align: center;
+  }
+
+  .welcomeContent {
+    max-width: 100%;
+  }
+
+  .welcomeTag {
+    margin-bottom: 12px;
+  }
+
+  .welcomeContent h2 {
+    font-size: 30px;
+    margin-bottom: 10px;
+  }
+
+  .welcomeContent p {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  .leftSide .btn {
+    display: none;
+  }
+
+  .rightSide {
+    width: 100%;
+    min-height: auto;
+    padding: 35px 20px;
+  }
+
+  .formCard {
+    max-width: 480px;
+    padding: 28px 22px;
+  }
+
+  .formHeading h2 {
+    font-size: 24px;
+  }
+
+  .mobileLogin {
+    display: block;
+    text-align: center;
+    color: #7b8581;
+    font-size: 13px;
+    margin-top: 24px;
+  }
+
+  .mobileLogin button {
+    border: none;
+    background: none;
+    color: #087c5b;
+    font-weight: 700;
+    cursor: pointer;
+  }
 }

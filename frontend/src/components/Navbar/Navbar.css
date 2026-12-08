@@ -1,177 +1,272 @@
+
+* {
+  box-sizing: border-box;
+}
+
 /* TOP BAR */
 .topbar {
-  height: 60px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #1e40af; /* deeper blue */
-  color: white;
-  padding: 0 20px;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
+  width: 100%;
+  height: 75px;
+  padding: 0 35px;
+  background: #ffffff;
+  border-bottom: 1px solid #e8eeeb;
+  box-shadow: 0 3px 15px rgba(18, 65, 47, 0.05);
 }
 
-/* LOGO */
 .logo {
-  font-weight: 600;
-  font-size: 18px;
+  color: #087c5b;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
 }
 
-/* USER TEXT */
 .user {
-  font-size: 14px;
-  opacity: 0.9;
+  padding: 10px 16px;
+  border: 1px solid #dceee4;
+  border-radius: 30px;
+  background: #f1f8f4;
+  color: #315c49;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 /* HAMBURGER */
 .hamburger {
-  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: #315c49;
+  font-size: 24px;
   cursor: pointer;
-  transition: 0.2s;
+  transition: background 0.2s ease;
 }
 
 .hamburger:hover {
-  transform: scale(1.1);
+  background: #edf7f2;
 }
 
 /* SIDEBAR */
 .sidebar {
   position: fixed;
-  top: 60px;
+  top: 75px;
   left: 0;
-  width: 240px;
-  height: calc(100% - 60px);
-  background: #1e3a8a;
-  padding: 20px 15px;
-
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 245px;
+  height: calc(100vh - 75px);
+  padding: 28px 18px;
+  background: #123d2e;
+  box-shadow: 5px 0 20px rgba(0, 0, 0, 0.08);
   transform: translateX(-100%);
   transition: transform 0.3s ease;
+  overflow-y: auto;
 }
 
-/* OPEN STATE */
 .sidebar.open {
   transform: translateX(0);
 }
 
-/* SIDEBAR BUTTONS */
-.sidebar button {
-  display: block;
+.sidebar > button,
+.logoutBtn > button {
+  display: flex;
+  align-items: center;
   width: 100%;
-  margin-bottom: 10px;
-  padding: 12px 14px;
+  min-height: 48px;
+  padding: 0 16px;
   border: none;
-  background: transparent;
-  color: #e5e7eb;
-  text-align: left;
-  cursor: pointer;
   border-radius: 8px;
-  transition: 0.2s;
-}
-
-.sidebar button:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgb(87, 81, 81);
-}
-
-/* SETTINGS / LOGOUT CONTAINER */
-.logoutBtn {
-  margin-top: auto;
-  position: relative;
-}
-
-/* SETTINGS BUTTON */
-.logoutBtn button {
-  background: #111827;
-  color: white;
+  background: transparent;
+  color: #d9e9df;
+  text-align: left;
+  font-size: 14px;
   font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.logoutBtn button:hover {
-  background: #374151;
+.sidebar > button:hover,
+.logoutBtn > button:hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+  padding-left: 21px;
 }
 
-/* DROPDOWN PANEL */
-.settingsPanel {
-  position: absolute;
-  top: 50px;
-  left: 0;
+/* SETTINGS */
+.logoutBtn {
+  position: relative;
   width: 100%;
-  background: black;
-  border-radius: 10px;
-  padding: 10px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  margin-top: 8px;
+}
+
+.settingsPanel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  z-index: 2000;
+  gap: 5px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: #194b39;
+  animation: dropdownReveal 0.2s ease;
 }
 
 .settingsPanel button {
-  background: none;
+  width: 100%;
+  padding: 11px 12px;
   border: none;
-  padding: 10px;
-  text-align: left;
   border-radius: 6px;
+  background: transparent;
+  color: #e2eee7;
+  text-align: left;
+  font-size: 13px;
   cursor: pointer;
-  transition: 0.2s;
+  transition: background 0.2s ease;
 }
 
 .settingsPanel button:hover {
-  background: #f3f4f6;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
 }
 
-/* MODAL */
+/* SETTINGS MODAL */
 .modalOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.5);
-
+  inset: 0;
+  z-index: 1100;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 3000;
+  padding: 20px;
+  background: rgba(9, 29, 21, 0.6);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease;
 }
 
 .modalContent {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  width: 320px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(420px, 100%);
+  padding: 30px;
+  border: 1px solid #e5ece8;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: modalReveal 0.25s ease;
 }
 
 .modalContent h2 {
-  margin-bottom: 15px;
+  margin: 0 0 12px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #edf1ee;
+  color: #173e30;
+  font-size: 22px;
 }
 
 .modalContent button {
-  width: 100%;
-  margin-top: 10px;
-  padding: 10px;
-  border: none;
-  border-radius: 6px;
-  background: #2563eb;
-  color: white;
+  min-height: 45px;
+  padding: 0 15px;
+  border: 1px solid #e3ebe6;
+  border-radius: 8px;
+  background: #f8fbf9;
+  color: #315c49;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  transition: 0.2s;
+  transition: all 0.2s ease;
 }
 
 .modalContent button:hover {
-  background: #1d4ed8;
+  border-color: #b8dfca;
+  background: #edf7f2;
 }
 
-/* CONTENT AREA */
-.content {
-  margin-left: 0;
-  padding: 20px;
-  transition: 0.3s;
+.modalContent button:last-child {
+  margin-top: 8px;
+  border-color: #087c5b;
+  background: #087c5b;
+  color: #ffffff;
+  text-align: center;
 }
 
-/* WHEN SIDEBAR OPEN */
-.content.shifted {
-  margin-left: 240px;
+.modalContent button:last-child:hover {
+  background: #056548;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dropdownReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .topbar {
+    height: 65px;
+    padding: 0 15px;
+  }
+
+  .logo {
+    font-size: 16px;
+  }
+
+  .user {
+    padding: 8px 11px;
+    font-size: 11px;
+  }
+
+  .sidebar {
+    top: 65px;
+    width: min(280px, 85%);
+    height: calc(100vh - 65px);
+  }
+}
+
+@media (min-width: 601px) {
+  .hamburger {
+    width: 45px;
+  }
 }

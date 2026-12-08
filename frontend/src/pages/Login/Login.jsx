@@ -109,7 +109,7 @@ export default function Login() {
             </button>
           </form>
         </div>
-
+<p className="forgotText"> Forgot Password? <span onClick={() => navigate("/changePassword")}> Reset it here </span> </p>
       </div>
     </>
   );
