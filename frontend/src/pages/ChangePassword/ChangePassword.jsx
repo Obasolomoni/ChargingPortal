@@ -9,7 +9,7 @@ import Loader from "../../components/Loader/Loader";
 export default function ChangePassword() {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
+  const [changePassword, setChangePassword] = useState({
     currentPassword: "",
     newPassword: "",
     confirmPassword: "",
@@ -30,20 +30,20 @@ export default function ChangePassword() {
     e.preventDefault();
 
     if (
-      !formData.currentPassword ||
-      !formData.newPassword ||
-      !formData.confirmPassword
+      !changePassword.currentPassword ||
+      !changePassword.newPassword ||
+      !changePassword.confirmPassword
     ) {
       toast.error("Please fill in all fields");
       return;
     }
 
-    if (formData.newPassword !== formData.confirmPassword) {
+    if (changePassword.newPassword !== changePassword.confirmPassword) {
       toast.error("New passwords do not match");
       return;
     }
 
-    if (formData.newPassword === formData.currentPassword) {
+    if (changePassword.newPassword === changePassword.currentPassword) {
       toast.error("Your new password must be different");
       return;
     }
@@ -67,7 +67,7 @@ export default function ChangePassword() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify(formData),
+          body: JSON.stringify(changePassword),
         }
       );
 
@@ -131,7 +131,7 @@ export default function ChangePassword() {
               type="password"
               placeholder="Enter current password"
               autoComplete="current-password"
-              value={formData.currentPassword}
+              value={changePassword.currentPassword}
               onChange={handleChange}
               required
             />
@@ -146,7 +146,7 @@ export default function ChangePassword() {
               type="password"
               placeholder="Enter new password"
               autoComplete="new-password"
-              value={formData.newPassword}
+              value={changePassword.newPassword}
               onChange={handleChange}
               required
             />
@@ -161,7 +161,7 @@ export default function ChangePassword() {
               type="password"
               placeholder="Confirm new password"
               autoComplete="new-password"
-              value={formData.confirmPassword}
+              value={changePassword.confirmPassword}
               onChange={handleChange}
               required
             />
