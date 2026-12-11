@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import Users from "../models/Users.js";
 import crypto from "crypto";
 
-import transporter from "../config/mailer.js";
+import resend from "../config/resend.js";
 
 // 🔐 Generate Token
 const generateToken = (user) => {
@@ -101,6 +101,8 @@ export const loginUser = async (req, res) => {
 };
 
 export const forgotPassword = async (req, res) => {
+
+  console.log("Forgot password endpoint hit")
   const { userEmail } = req.body;
 
   try {
@@ -110,39 +112,95 @@ export const forgotPassword = async (req, res) => {
       });
     }
 
-    // Find user by email
+    // search for user and convert to lowercase
     const user = await Users.findOne({
       userEmail: userEmail.trim().toLowerCase(),
     });
 
-    // Generic response prevents account enumeration
+    // Do not reveal whether an email is registered.
+    const responseMessage =
+      "If an account exists, reset instructions will be sent.";
+
     if (!user) {
       return res.status(200).json({
-        message: "If an account exists, reset instructions will be sent.",
+        message: responseMessage,
       });
     }
 
-    // Generate secure random token
-    const resetToken = crypto.randomBytes(32).toString("hex");
+    // Generate a secure random token.
+    const resetToken = generateToken();
 
-    // Hash token before storing it
+    // Store only the hashed token in MongoDB.
     const hashedToken = crypto
       .createHash("sha256")
       .update(resetToken)
       .digest("hex");
 
-    // Set expiry to 15 minutes
     user.resetPasswordToken = hashedToken;
-    user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
+    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
 
     await user.save();
 
-    // We'll send resetToken to the user's email in the next stage.
+    // Create the password reset link.
+    const resetLink = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
 
-    return res.status(200).json({
-      message: "If an account exists, reset instructions will be sent.",
+    // Send the reset email.
+    const { data, error } = await resend.emails.send({
+      from: "Charging Portal <onboarding@resend.dev>",
+      to: user.userEmail,
+      subject: "Reset Your Charging Portal Password",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
+          <h2>Password Reset Request</h2>
+
+          <p>Hello ${user.userName},</p>
+
+          <p>
+            We received a request to reset your Charging Portal password.
+            Click the button below to create a new password.
+          </p>
+
+          <a
+            href="${resetLink}"
+            style="
+              display: inline-block;
+              padding: 12px 20px;
+              background-color: #2563eb;
+              color: white;
+              text-decoration: none;
+              border-radius: 6px;
+            "
+          >
+            Reset Password
+          </a>
+
+          <p>This link expires in 15 minutes.</p>
+
+          <p>
+            If you did not request this reset, you can safely ignore this email.
+          </p>
+        </div>
+      `,
     });
 
+    if (error) {
+      console.error("Resend Error:", error);
+
+      // Remove the unused reset token if email delivery fails.
+      user.resetPasswordToken = null;
+      user.resetPasswordExpires = null;
+      await user.save();
+
+      return res.status(500).json({
+        message: "Unable to send password reset email. Please try again.",
+      });
+    }
+
+    console.log("Password reset email sent:", data.id);
+
+    return res.status(200).json({
+      message: responseMessage,
+    });
   } catch (error) {
     console.error("Forgot Password Error:", error);
 
@@ -155,16 +213,36 @@ export const forgotPassword = async (req, res) => {
 
 export const testEmail = async (req, res) => {
   try {
-    await transporter.verify();
+    const { data, error } = await resend.emails.send({
+      from: "Charging Portal <onboarding@resend.dev>",
+      to: process.env.EMAIL_USER,
+      subject: "Charging Portal Email Test",
+      html: `
+        <h2>Hello!</h2>
+        <p>Your Charging Portal email configuration is working.</p>
+      `,
+    });
+
+    console.log(data);
+
+    if (error) {
+      console.error("Resend Error:", error);
+
+      return res.status(500).json({
+        message: "Email sending failed",
+      });
+    }
 
     return res.status(200).json({
-      message: "Email configuration successful",
+      message: "Test email sent successfully",
+      emailId: data.id,
     });
+
   } catch (error) {
-    console.error("Email configuration error:", error);
+    console.error("Email Error:", error);
 
     return res.status(500).json({
-      message: "Email configuration failed",
+      message: "Unable to send test email",
     });
   }
 };
