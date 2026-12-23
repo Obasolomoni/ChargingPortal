@@ -185,7 +185,7 @@ export default function Register() {
             </p>
           </form>
         </div>
-        <p className="forgotText">Forgot Password?<span onClick={() => navigate("/changePassword")}>Reset it here</span></p>
+        <p className="forgotText">Forgot Password?<span onClick={() => navigate("/forgotPassword")}>Reset it here</span></p>
       </div>
     </>
   );

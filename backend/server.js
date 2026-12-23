@@ -16,11 +16,11 @@ const PORT = process.env.PORT || 2000;
 app.use(
   cors({
     origin: [
-      "https://charging-portal.vercel.app",
       "http://localhost:5173",
-      "http://127.0.0.1:5500"
+      "https://charging-portal.vercel.app",
     ],
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   })
 );

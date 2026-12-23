@@ -17,9 +17,7 @@ const generateToken = (user) => {
   );
 };
 
-// =======================
-// 🟢 REGISTER
-// =======================
+//  REGISTER
 export const registerUser = async (req, res) => {
   const { userName, userEmail, userPassword } = req.body;
 
@@ -56,9 +54,7 @@ export const registerUser = async (req, res) => {
   }
 };
 
-// =======================
-// 🔵 LOGIN
-// =======================
+//  LOGIN
 export const loginUser = async (req, res) => {
   const { userName, userPassword } = req.body;
 
@@ -100,12 +96,16 @@ export const loginUser = async (req, res) => {
   }
 };
 
+// FORGOT PASSWORD
 export const forgotPassword = async (req, res) => {
 
+  // check if endpoint was hit
   console.log("Forgot password endpoint hit")
   const { userEmail } = req.body;
 
   try {
+
+    // if email exist or not
     if (!userEmail) {
       return res.status(400).json({
         message: "Please provide your registered email address",
@@ -127,8 +127,10 @@ export const forgotPassword = async (req, res) => {
       });
     }
 
+    console.log("User found:", Boolean(user));
+
     // Generate a secure random token.
-    const resetToken = generateToken();
+    const resetToken = crypto.randomBytes(32).toString("hex");
 
     // Store only the hashed token in MongoDB.
     const hashedToken = crypto
@@ -137,12 +139,14 @@ export const forgotPassword = async (req, res) => {
       .digest("hex");
 
     user.resetPasswordToken = hashedToken;
+
+    //Expires after 15 minutes
     user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
 
     await user.save();
 
     // Create the password reset link.
-    const resetLink = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
+    const resetLink = `${process.env.CLIENT_URL}/resetPassword/${resetToken}`;
 
     // Send the reset email.
     const { data, error } = await resend.emails.send({
@@ -210,7 +214,78 @@ export const forgotPassword = async (req, res) => {
   }
 };
 
+// RESET PASSWRORD
 
+export const resetPassword = async (req, res) => {
+  const { token } = req.params;
+  const { newPassword, confirmPassword } = req.body;
+
+  try {
+    // Validate submitted fields
+    if (!token || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        message: "All fields are required.",
+      });
+    }
+
+    // Check password length
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        message: "Password must be at least 8 characters.",
+      });
+    }
+
+    // Confirm both passwords match
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        message: "Passwords do not match.",
+      });
+    }
+
+    // Hash the token received from the email link
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    // Find user with a valid, unexpired reset token
+    const user = await Users.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        message: "Invalid or expired password reset link.",
+      });
+    }
+
+    // Hash the new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update user's password
+    user.userPassword = hashedPassword;
+
+    // Invalidate the reset token
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
+
+    await user.save();
+
+    return res.status(200).json({
+      message: "Password reset successfully. You can now log in.",
+    });
+
+  } catch (error) {
+    console.error("Reset Password Error:", error);
+
+    return res.status(500).json({
+      message: "Unable to reset password. Please try again.",
+    });
+  }
+};
+
+// TEST EMAIL
 export const testEmail = async (req, res) => {
   try {
     const { data, error } = await resend.emails.send({
@@ -247,6 +322,7 @@ export const testEmail = async (req, res) => {
   }
 };
 
+// CHANGE PASSWORD
 // export const changePassword = async (req, res) => {
 //   const { currentPassword, newPassword, confirmPassword } = req.body;
 
@@ -322,6 +398,7 @@ export const testEmail = async (req, res) => {
 //   }
 // };
 
+// GET USERS
 export const getUser = async (req, res) => {
   try {
     const users = await Users.find()

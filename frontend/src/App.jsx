@@ -8,6 +8,8 @@ import RegisteredUser from "./pages/RegisteredUsers/RegisteredUsers";
 import Dashboard from "./pages/Dashboard/DashboardStats";
 import ProtectedRoute from "./ProtectedRoute"; // ✅ Ensure this matchess your file name
 import "./index.css";
+import ForgotPassword from "./pages/ForgotPasword/forgotPassword";
+import ResetPassword from "./pages/ResetPassword/resetPassword";
 
 export default function App() {
   return (
@@ -21,6 +23,8 @@ export default function App() {
           <Route path="/registeredUser" element={<RegisteredUser />} />
           <Route path="/adminDashboard" requiredRole="admin" element={<ProtectedRoute> <Dashboard /> </ProtectedRoute>}/>
           <Route path="/changePassword" element={<ChangePassword />} />
+          <Route path="/forgotPassword" element={<ForgotPassword />} />
+          <Route path="/resetPassword/:token" element={<ResetPassword />} />
 
           {/* Protected Route */}
           <Route
