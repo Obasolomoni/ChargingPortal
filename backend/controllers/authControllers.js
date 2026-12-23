@@ -380,14 +380,10 @@ export const changePassword = async (req, res) => {
     user.userPassword = newHashedPassword;
 
     await user.save();
-    await user.save();
 
-    const updatedUser = await Users.findById(user._id);
-
-    console.log("Password verification:", await bcrypt.compare(
-      newPassword,
-      updatedUser.userPassword
-    ));
+    return res.status(200).json({
+      message: "Password changed successfully",
+    });
 
   } catch (error) {
     console.error("Change Password Error:", error);
