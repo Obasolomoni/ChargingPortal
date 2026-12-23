@@ -323,80 +323,80 @@ export const testEmail = async (req, res) => {
 };
 
 // CHANGE PASSWORD
-// export const changePassword = async (req, res) => {
-//   const { currentPassword, newPassword, confirmPassword } = req.body;
+export const changePassword = async (req, res) => {
+  const { currentPassword, newPassword, confirmPassword } = req.body;
 
-//   try {
-//     if (!currentPassword || !newPassword || !confirmPassword) {
-//       return res.status(400).json({
-//         message: "All fields are required",
-//       });
-//     }
+  try {
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        message: "All fields are required",
+      });
+    }
 
-//     if (newPassword !== confirmPassword) {
-//       return res.status(400).json({
-//         message: "New passwords do not match",
-//       });
-//     }
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        message: "New passwords do not match",
+      });
+    }
 
-//     if (newPassword.length < 8) {
-//       return res.status(400).json({
-//         message: "Password must be at least 8 characters",
-//       });
-//     }
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        message: "Password must be at least 8 characters",
+      });
+    }
 
-//     const user = await Users.findById(req.user._id);
+    const user = await Users.findById(req.user._id);
 
-//     if (!user) {
-//       return res.status(404).json({
-//         message: "User not found",
-//       });
-//     }
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
 
-//     const isUserMatch = await bcrypt.compare(
-//       currentPassword,
-//       user.userPassword
-//     );
+    const isUserMatch = await bcrypt.compare(
+      currentPassword,
+      user.userPassword
+    );
 
-//     if (!isUserMatch) {
-//       return res.status(401).json({
-//         message: "Current password is incorrect",
-//       });
-//     }
+    if (!isUserMatch) {
+      return res.status(401).json({
+        message: "Current password is incorrect",
+      });
+    }
 
-//     const isSamePassword = await bcrypt.compare(
-//       newPassword,
-//       user.userPassword
-//     );
+    const isSamePassword = await bcrypt.compare(
+      newPassword,
+      user.userPassword
+    );
 
-//     if (isSamePassword) {
-//       return res.status(400).json({
-//         message: "New password must be different",
-//       });
-//     }
+    if (isSamePassword) {
+      return res.status(400).json({
+        message: "New password must be different",
+      });
+    }
 
-//     const newHashedPassword = await bcrypt.hash(newPassword, 10);
+    const newHashedPassword = await bcrypt.hash(newPassword, 10);
 
-//     user.userPassword = newHashedPassword;
+    user.userPassword = newHashedPassword;
 
-//     await user.save();
-//     await user.save();
+    await user.save();
+    await user.save();
 
-//     const updatedUser = await Users.findById(user._id);
+    const updatedUser = await Users.findById(user._id);
 
-//     console.log("Password verification:", await bcrypt.compare(
-//       newPassword,
-//       updatedUser.userPassword
-//     ));
+    console.log("Password verification:", await bcrypt.compare(
+      newPassword,
+      updatedUser.userPassword
+    ));
 
-//   } catch (error) {
-//     console.error("Change Password Error:", error);
+  } catch (error) {
+    console.error("Change Password Error:", error);
 
-//     return res.status(500).json({
-//       message: "Unable to change password",
-//     });
-//   }
-// };
+    return res.status(500).json({
+      message: "Unable to change password",
+    });
+  }
+};
 
 // GET USERS
 export const getUser = async (req, res) => {

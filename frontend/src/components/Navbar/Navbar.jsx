@@ -75,7 +75,6 @@ export default function Navbar() {
                   setOpenModal(true);
                   setOpenSettings(false); // ✅ close dropdown
                 } 
-                () => navigate("/changePassword")
               }
               >
                 Open Settings
@@ -102,7 +101,7 @@ export default function Navbar() {
             <h2>Settings Panel</h2>
 
             <button>Change Profile</button>
-            <button>Change Password</button>
+            <button onClick={() => navigate("/changePassword")}>Change Password</button>
             <button>Update Email</button>
 
             <button onClick={() => setOpenModal(false)}>
