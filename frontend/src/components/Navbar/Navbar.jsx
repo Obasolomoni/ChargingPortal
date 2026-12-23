@@ -74,7 +74,9 @@ export default function Navbar() {
                 onClick={() => {
                   setOpenModal(true);
                   setOpenSettings(false); // ✅ close dropdown
-                }}
+                } 
+                () => navigate("/changePassword")
+              }
               >
                 Open Settings
               </button>

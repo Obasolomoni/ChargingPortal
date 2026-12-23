@@ -62,28 +62,25 @@ export const loginUser = async (req, res) => {
     const user = await Users.findOne({ userName });
 
     if (!user) {
-      return res.status(400).json({ message: "Invalid username" });
+      return res.status(400).json({
+        message: "Invalid username",
+      });
     }
 
-    const isMatch = await bcrypt.compare(userPassword, user.userPassword);
+    const isMatch = await bcrypt.compare(
+      userPassword,
+      user.userPassword
+    );
 
     if (!isMatch) {
-      return res.status(400).json({ message: "Invalid password" });
+      return res.status(400).json({
+        message: "Invalid password",
+      });
     }
 
     const token = generateToken(user);
 
-    await user.save();
-
-    const updatedUser = await Users.findById(user._id);
-
-    console.log("Password updated:", !!updatedUser.userPassword);
-    console.log(
-      "New password matches stored password:",
-      await bcrypt.compare(newPassword, updatedUser.userPassword)
-    );
-
-    res.json({
+    return res.json({
       message: "Login successful",
       token,
       userName: user.userName,
@@ -92,7 +89,10 @@ export const loginUser = async (req, res) => {
 
   } catch (err) {
     console.error("LOGIN ERROR:", err);
-    res.status(500).json({ message: err.message });
+
+    return res.status(500).json({
+      message: err.message,
+    });
   }
 };
 
