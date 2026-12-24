@@ -284,44 +284,6 @@ export const resetPassword = async (req, res) => {
     });
   }
 };
-
-// TEST EMAIL
-export const testEmail = async (req, res) => {
-  try {
-    const { data, error } = await resend.emails.send({
-      from: "Charging Portal <onboarding@resend.dev>",
-      to: process.env.EMAIL_USER,
-      subject: "Charging Portal Email Test",
-      html: `
-        <h2>Hello!</h2>
-        <p>Your Charging Portal email configuration is working.</p>
-      `,
-    });
-
-    console.log(data);
-
-    if (error) {
-      console.error("Resend Error:", error);
-
-      return res.status(500).json({
-        message: "Email sending failed",
-      });
-    }
-
-    return res.status(200).json({
-      message: "Test email sent successfully",
-      emailId: data.id,
-    });
-
-  } catch (error) {
-    console.error("Email Error:", error);
-
-    return res.status(500).json({
-      message: "Unable to send test email",
-    });
-  }
-};
-
 // CHANGE PASSWORD
 export const changePassword = async (req, res) => {
   const { currentPassword, newPassword, confirmPassword } = req.body;
@@ -390,6 +352,43 @@ export const changePassword = async (req, res) => {
 
     return res.status(500).json({
       message: "Unable to change password",
+    });
+  }
+};
+
+// TEST EMAIL
+export const testEmail = async (req, res) => {
+  try {
+    const { data, error } = await resend.emails.send({
+      from: "Charging Portal <onboarding@resend.dev>",
+      to: process.env.EMAIL_USER,
+      subject: "Charging Portal Email Test",
+      html: `
+        <h2>Hello!</h2>
+        <p>Your Charging Portal email configuration is working.</p>
+      `,
+    });
+
+    console.log(data);
+
+    if (error) {
+      console.error("Resend Error:", error);
+
+      return res.status(500).json({
+        message: "Email sending failed",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Test email sent successfully",
+      emailId: data.id,
+    });
+
+  } catch (error) {
+    console.error("Email Error:", error);
+
+    return res.status(500).json({
+      message: "Unable to send test email",
     });
   }
 };

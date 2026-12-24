@@ -6,9 +6,9 @@ const router = express.Router();
 
 router.post("/register", registerUser);
 router.post("/login", loginUser);
-router.post("/change-password", protect, changePassword);
+router.patch("/change-password", protect, changePassword);
 router.post("/forgot-password", forgotPassword);
-router.post("/reset-password/:token", resetPassword);
+router.patch("/reset-password/:token", resetPassword);
 router.get("/test-email", testEmail);
 
 
