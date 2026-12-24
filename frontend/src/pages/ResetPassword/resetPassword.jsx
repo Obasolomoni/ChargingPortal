@@ -31,54 +31,64 @@ export default function ResetPassword() {
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (form.newPassword.length < 8) {
-      toast.error("Your password must be at least 8 characters.");
-      return;
-    }
+  if (form.newPassword.length < 8) {
+    toast.error("Your password must be at least 8 characters.");
+    return;
+  }
 
-    if (form.newPassword !== form.confirmPassword) {
-      toast.error("Passwords do not match.");
-      return;
-    }
+  if (form.newPassword !== form.confirmPassword) {
+    toast.error("Passwords do not match.");
+    return;
+  }
 
-    try {
-      setLoading(true);
+  if (!token) {
+    toast.error("Invalid password reset link.");
+    return;
+  }
 
-      const response = await fetch(
-        `${API_BASE_URL}/api/auth/reset-password/${encodeURIComponent(token)}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/text",
-          },
-          body: JSON.stringify({
-            newPassword: form.newPassword,
-            confirmPassword: form.confirmPassword,
-          }),
-        }
-      );
+  try {
+    setLoading(true);
 
-      const data = await response.text();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to reset password.");
+    const response = await fetch(
+      `${API_BASE_URL}/api/auth/reset-password/${encodeURIComponent(token)}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          newPassword: form.newPassword,
+          confirmPassword: form.confirmPassword,
+        }),
       }
+    );
 
-      setPasswordReset(true);
-      setForm({
-        newPassword: "",
-        confirmPassword: "",
-      });
+    const data = await response.json();
 
-      toast.success("Your password has been reset successfully.");
-    } catch (error) {
-      toast.error(error.message || "Something went wrong.");
-    } finally {
-      setLoading(false);
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to reset password.");
     }
+
+    setPasswordReset(true);
+
+    setForm({
+      newPassword: "",
+      confirmPassword: "",
+    });
+
+    toast.success(data.message || "Password reset successfully.");
+
+  } catch (error) {
+    console.error("Reset Password Error:", error);
+    toast.error(error.message || "Something went wrong.");
+
+  } finally {
+    setLoading(false);
+  }
+};
   };
 
   return (
