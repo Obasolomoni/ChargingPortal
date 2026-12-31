@@ -14,11 +14,12 @@ export default function Login() {
     userPassword: ""
   });
 
+  const [logIn, setLogIn] = useState(false);
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     try {
@@ -73,10 +74,6 @@ export default function Login() {
           <div className="centered">
             <img src="" alt="winnerslogo" />
             <h3>Welcome Back!</h3>
-            <p>Don't have an account yet?</p>
-            <button onClick={handleRegister} className="btn secondary">
-              Register
-            </button>
           </div>
         </div>
 
@@ -84,7 +81,7 @@ export default function Login() {
         <div className="right">
           <ToastContainer />
 
-          <form onSubmit={handleSubmit} className="formContainer">
+          <form onSubmit={handleLogin} className="formContainer">
             <h4>Login</h4>
             <p>click here to continue</p>
             <input
@@ -105,11 +102,18 @@ export default function Login() {
             />
 
             <button type="submit" className="btn primary">
-              Login
+              {logIn ? "logging in..." : "Log in"}
             </button>
+
+            <p className="mobileLogin">
+              Don't have an account?{" "}
+              <button type="button" onClick={()=> navigate("/")}>
+                 click here
+              </button>
+            </p>
           </form>
         </div>
-<p className="forgotText"> Forgot Password? <span onClick={() => navigate("/forgotPassword")}> Reset it here </span> </p>
+        <p className="forgotText"> Forgot Password? <span onClick={() => navigate("/forgotPassword")}> Reset it here </span> </p>
       </div>
     </>
   );

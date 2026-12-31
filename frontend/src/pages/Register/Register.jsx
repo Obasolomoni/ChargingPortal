@@ -104,17 +104,8 @@ export default function Register() {
             <span className="welcomeTag">CHARGING PORTAL</span>
             <h2>Welcome aboard!</h2>
             <p>
-              Already have an account? Sign in to continue managing
-              your charging activities.
+              Don't have an account yet? Kindly complete to create one
             </p>
-
-            <button
-              type="button"
-              className="btn primary"
-              onClick={handleLogin}
-            >
-              Login
-            </button>
           </div>
         </div>
 

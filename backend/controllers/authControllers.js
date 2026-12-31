@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import Users from "../models/Users.js";
-import crypto from "crypto";
+import crypto, { createHash } from "crypto";
 
 import resend from "../config/resend.js";
 
@@ -98,180 +98,188 @@ export const loginUser = async (req, res) => {
 
 // FORGOT PASSWORD
 export const forgotPassword = async (req, res) => {
+// 1. Extract the user's email address from req.body.
+  const {userEmail} = req.body
+// . Start a try/catch block to handle possible errors.
+try{
+// 4. Check whether the user provided an email address.
+//    If not, return a 400 status with an appropriate message.
 
-  // check if endpoint was hit
-  console.log("Forgot password endpoint hit")
-  const { userEmail } = req.body;
-
-  try {
-
-    // if email exist or not
-    if (!userEmail) {
-      return res.status(400).json({
-        message: "Please provide your registered email address",
+     if(!userEmail){
+       return res.status(400).json({
+        message: "Email is required",
       });
-    }
+     }
+// 5. Search the Users collection for an account with that email.
+    const existingEmail = await Users.findOne({userEmail});
 
-    // search for user and convert to lowercase
-    const user = await Users.findOne({
-      userEmail: userEmail.trim().toLowerCase(),
-    });
+    const responseMessage = "If an account exists with this email, password reset instructions have been sent.";
 
-    // Do not reveal whether an email is registered.
-    const responseMessage =
-      "If an account exists, reset instructions will be sent.";
+    // 6. If the user does not exist, return a generic success message.
+//    Do not reveal whether an email address is registered.
+     if(!existingEmail){
+      res.status(500).json({message: responseMessage});
+     }
 
-    if (!user) {
-      return res.status(200).json({
-        message: responseMessage,
-      });
-    }
-
-    console.log("User found:", Boolean(user));
-
-    // Generate a secure random token.
+// 7. Generate a secure random password-reset token using crypto.
     const resetToken = crypto.randomBytes(32).toString("hex");
 
-    // Store only the hashed token in MongoDB.
-    const hashedToken = crypto
-      .createHash("sha256")
-      .update(resetToken)
-      .digest("hex");
+// 8. Hash the generated token using SHA-256.
+//    Remember: we store the hashed token, not the original token.
 
-    user.resetPasswordToken = hashedToken;
+const hashGeneratedToken = crypto.createHash("sha256").update(resetToken).digest("hex");
 
-    //Expires after 15 minutes
-    user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+// 9. Save the hashed token in the user's resetPasswordToken field.
+   existingEmail.resetPasswordToken = hashGeneratedToken
 
-    await user.save();
+   // 10. Set resetPasswordExpires to 15 minutes from the current time.
 
-    // Create the password reset link.
-    const resetLink = `${process.env.CLIENT_URL}/resetPassword/${resetToken}`;
+   existingEmail.resetPasswordExpires = Date.now() + (15 * 60 *1000);
 
-    // Send the reset email.
-    const { data, error } = await resend.emails.send({
-      from: "Charging Portal <onboarding@resend.dev>",
-      to: user.userEmail,
-      subject: "Reset Your Charging Portal Password",
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
-          <h2>Password Reset Request</h2>
+   // 11. Save the updated user document.
+   await existingEmail.save();
 
-          <p>Hello ${user.userName},</p>
+   // 12. Construct a password-reset link using CLIENT_URL and the original token.
+   const resetLink = `${process.env.CLIENT_URL}/resetPassword/${resetToken}`;
 
-          <p>
-            We received a request to reset your Charging Portal password.
-            Click the button below to create a new password.
-          </p>
+   // 13. Send the reset link to the user's email using Resend.
+   const { data, error } = await resend.emails.send({
+  from: "Charging Portal <onboarding@resend.dev>",
+  to: existingEmail.userEmail,
+  subject: "Reset Your Charging Portal Password",
+  html: `
+    <div style="font-family: Arial, sans-serif; padding: 20px;">
+      <h2>Password Reset Request</h2>
 
-          <a
-            href="${resetLink}"
-            style="
-              display: inline-block;
-              padding: 12px 20px;
-              background-color: #2563eb;
-              color: white;
-              text-decoration: none;
-              border-radius: 6px;
-            "
-          >
-            Reset Password
-          </a>
+      <p>Hello ${existingEmail.userName},</p>
 
-          <p>This link expires in 15 minutes.</p>
+      <p>
+        We received a request to reset your Charging Portal password.
+        Click the button below to create a new password.
+      </p>
 
-          <p>
-            If you did not request this reset, you can safely ignore this email.
-          </p>
-        </div>
-      `,
+      <a
+        href="${resetLink}"
+        style="
+          display: inline-block;
+          padding: 12px 20px;
+          background-color: #2563eb;
+          color: white;
+          text-decoration: none;
+          border-radius: 5px;
+        "
+      >
+        Reset Password
+      </a>
+
+      <p>This link expires in 15 minutes.</p>
+
+      <p>
+        If you didn't request a password reset, you can safely
+        ignore this email.
+      </p>
+
+      <p>Regards,<br />Charging Portal Team</p>
+    </div>
+  `,
+});
+
+// 14. If the email service returns an error, clear the saved reset token
+     // and expiry, save the user again, and return an appropriate error.
+
+if (error) {
+  console.error("Resend Error:", error);
+
+  existingEmail.resetPasswordToken = null;
+  existingEmail.resetPasswordExpires = null;
+
+  await existingEmail.save();
+
+  return res.status(500).json({
+    message: "Unable to send password reset email. Please try again."
+  });
+}
+
+// 15. If everything succeeds, return a success response.
+
+ res.status(200).json({
+  message: responseMessage
+});
+
+} catch (error){
+      console.log(error)
+  return res.status(500).json({
+      message: err.message,
     });
-
-    if (error) {
-      console.error("Resend Error:", error);
-
-      // Remove the unused reset token if email delivery fails.
-      user.resetPasswordToken = null;
-      user.resetPasswordExpires = null;
-      await user.save();
-
-      return res.status(500).json({
-        message: "Unable to send password reset email. Please try again.",
-      });
-    }
-
-    console.log("Password reset email sent:", data.id);
-
-    return res.status(200).json({
-      message: responseMessage,
-    });
-  } catch (error) {
-    console.error("Forgot Password Error:", error);
-
-    return res.status(500).json({
-      message: "Unable to process password reset request",
-    });
-  }
+}
+// 16. In the catch block, log the error and return a 500 response.
 };
 
 // RESET PASSWRORD
-
 export const resetPassword = async (req, res) => {
-  const { token } = req.params;
-  const { newPassword, confirmPassword } = req.body;
-
   try {
-    // Validate submitted fields
+    // 1. Extract the token from req.params.
+    const { token } = req.params;
+
+    // 2. Extract passwords from req.body.
+    const { newPassword, confirmPassword } = req.body || {};
+
+    // 3. Check whether all required fields exist.
     if (!token || !newPassword || !confirmPassword) {
       return res.status(400).json({
-        message: "All fields are required.",
+        message: "All fields are required",
       });
     }
 
-    // Check password length
+    // 4. Check password length.
     if (newPassword.length < 8) {
       return res.status(400).json({
-        message: "Password must be at least 8 characters.",
+        message: "Password must be at least 8 characters",
       });
     }
 
-    // Confirm both passwords match
+    // 5. Check whether passwords match.
     if (newPassword !== confirmPassword) {
       return res.status(400).json({
-        message: "Passwords do not match.",
+        message: "Passwords do not match",
       });
     }
 
-    // Hash the token received from the email link
-    const hashedToken = crypto
+    // 6. Hash the token received from the frontend.
+    const receivedHashedToken = crypto
       .createHash("sha256")
       .update(token)
       .digest("hex");
 
-    // Find user with a valid, unexpired reset token
-    const user = await Users.findOne({
-      resetPasswordToken: hashedToken,
-      resetPasswordExpires: { $gt: new Date() },
+    // 7. Find a user with a matching, unexpired reset token.
+    const existingUser = await Users.findOne({
+      resetPasswordToken: receivedHashedToken,
+      resetPasswordExpires: {
+        $gt: new Date(),
+      },
     });
 
-    if (!user) {
+    // 8. Check whether the reset token is valid.
+    if (!existingUser) {
       return res.status(400).json({
-        message: "Invalid or expired password reset link.",
+        message: "Reset link is invalid or has expired. Please try again.",
       });
     }
 
-    // Hash the new password
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    // 9. Hash the new password.
+    const hashNewPassword = await bcrypt.hash(newPassword, 10);
 
-    // Update user's password
-    user.userPassword = hashedPassword;
+    // 10. Update the user's password.
+    existingUser.userPassword = hashNewPassword;
 
-    // Invalidate the reset token
-    user.resetPasswordToken = null;
-    user.resetPasswordExpires = null;
+    // 11. Invalidate the reset token.
+    existingUser.resetPasswordToken = null;
+    existingUser.resetPasswordExpires = null;
 
-    await user.save();
+    // 12. Save the updated user document.
+    await existingUser.save();
 
+    // 13. Return success response.
     return res.status(200).json({
       message: "Password reset successfully. You can now log in.",
     });
@@ -284,6 +292,8 @@ export const resetPassword = async (req, res) => {
     });
   }
 };
+
+
 // CHANGE PASSWORD
 export const changePassword = async (req, res) => {
   const { currentPassword, newPassword, confirmPassword } = req.body;
@@ -307,6 +317,7 @@ export const changePassword = async (req, res) => {
       });
     }
 
+    // search user by id and check if user exist or not, return a 404 response 
     const user = await Users.findById(req.user._id);
 
     if (!user) {
@@ -315,6 +326,7 @@ export const changePassword = async (req, res) => {
       });
     }
 
+    // compare if currentPassword matches saved userPassword 
     const isUserMatch = await bcrypt.compare(
       currentPassword,
       user.userPassword
@@ -326,6 +338,7 @@ export const changePassword = async (req, res) => {
       });
     }
 
+    // compare if the newPassword is same with saved userPassword
     const isSamePassword = await bcrypt.compare(
       newPassword,
       user.userPassword
@@ -337,10 +350,13 @@ export const changePassword = async (req, res) => {
       });
     }
 
+    // Hash the newPassword being generated
     const newHashedPassword = await bcrypt.hash(newPassword, 10);
-
+    
+   //assign hashed password to the userPassword
     user.userPassword = newHashedPassword;
 
+    // Save to database
     await user.save();
 
     return res.status(200).json({
