@@ -79,7 +79,7 @@ export default function ChangePassword() {
 
       toast.success(data.message || "Password changed successfully!");
 
-      setFormData({
+      setChangePassword({
         currentPassword: "",
         newPassword: "",
         confirmPassword: "",
@@ -98,84 +98,85 @@ export default function ChangePassword() {
 
   return (
     <>
-    <Loader />
-    <div className="authLayout">
-      <div className="left">
-        <div className="centered">
-          {/* Replace this text with your logo if you have one */}
-          <h2 className="brandName">Charging Portal</h2>
-          <p>Already changed your mind?</p>
+      <Loader />
+      <div className="authLayout">
+        <div className="left">
+          <div className="centered">
+            <h2 className="brandName">Charging Portal</h2>
 
-          <button onClick={handleLogin} className="btn secondary">
-            Login
-          </button>
+            <h1>Secure Your Account</h1>
+
+            <p>
+              Keep your account safe by regularly updating your password.
+              Choose a strong password that you haven't used before.
+            </p>
+          </div>
+        </div>
+
+        <div className="right">
+          <ToastContainer position="top-right" autoClose={3000} />
+
+          <form onSubmit={handleSubmit} className="formContainer">
+            <h2>Change Password</h2>
+            <p className="formDescription">
+              Enter your current password and choose a new one.
+            </p>
+
+            <div className="formGroup">
+              <label htmlFor="currentPassword">Current Password</label>
+              <input
+                id="currentPassword"
+                className="input"
+                name="currentPassword"
+                type="password"
+                placeholder="Enter current password"
+                autoComplete="current-password"
+                value={changePassword.currentPassword}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="formGroup">
+              <label htmlFor="newPassword">New Password</label>
+              <input
+                id="newPassword"
+                className="input"
+                name="newPassword"
+                type="password"
+                placeholder="Enter new password"
+                autoComplete="new-password"
+                value={changePassword.newPassword}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="formGroup">
+              <label htmlFor="confirmPassword">Confirm New Password</label>
+              <input
+                id="confirmPassword"
+                className="input"
+                name="confirmPassword"
+                type="password"
+                placeholder="Confirm new password"
+                autoComplete="new-password"
+                value={changePassword.confirmPassword}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="btn primary"
+              disabled={loading}
+            >
+              {loading ? "Updating..." : "Update Password"}
+            </button>
+          </form>
         </div>
       </div>
-
-      <div className="right">
-        <ToastContainer position="top-right" autoClose={3000} />
-
-        <form onSubmit={handleSubmit} className="formContainer">
-          <h2>Change Password</h2>
-          <p className="formDescription">
-            Enter your current password and choose a new one.
-          </p>
-
-          <div className="formGroup">
-            <label htmlFor="currentPassword">Current Password</label>
-            <input
-              id="currentPassword"
-              className="input"
-              name="currentPassword"
-              type="password"
-              placeholder="Enter current password"
-              autoComplete="current-password"
-              value={changePassword.currentPassword}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="formGroup">
-            <label htmlFor="newPassword">New Password</label>
-            <input
-              id="newPassword"
-              className="input"
-              name="newPassword"
-              type="password"
-              placeholder="Enter new password"
-              autoComplete="new-password"
-              value={changePassword.newPassword}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="formGroup">
-            <label htmlFor="confirmPassword">Confirm New Password</label>
-            <input
-              id="confirmPassword"
-              className="input"
-              name="confirmPassword"
-              type="password"
-              placeholder="Confirm new password"
-              autoComplete="new-password"
-              value={changePassword.confirmPassword}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn primary"
-            disabled={loading}
-          >
-            {loading ? "Updating..." : "Update Password"}
-          </button>
-        </form>
-      </div>
-    </div>
     </>
   );
 }
