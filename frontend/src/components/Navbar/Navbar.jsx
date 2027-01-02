@@ -99,10 +99,7 @@ export default function Navbar() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2>Settings Panel</h2>
-
-            <button>Change Profile</button>
             <button onClick={() => navigate("/changePassword")}>Change Password</button>
-            <button>Update Email</button>
 
             <button onClick={() => setOpenModal(false)}>
               Close
